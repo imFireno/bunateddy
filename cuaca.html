@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Info Negara</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+
+            background: linear-gradient(135deg,
+                    #667eea,
+                    #764ba2,
+                    #6dd5ed);
+            background-size: 300% 300%;
+            animation: gradient 10s ease infinite;
+            padding: 20px;
+        }
+
+        @keyframes gradient {
+            0% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        .container {
+            width: 100%;
+            max-width: 700px;
+
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+
+            text-align: center;
+            color: white;
+        }
+
+        h2 {
+            margin-bottom: 20px;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        input {
+            flex: 1;
+            padding: 12px 15px;
+            border: none;
+            outline: none;
+            border-radius: 12px;
+
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            font-size: 16px;
+        }
+
+        input::placeholder {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            font-weight: bold;
+
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: rgba(255, 255, 255, 0.35);
+            transform: translateY(-2px);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            overflow: hidden;
+            border-radius: 15px;
+
+            background: rgba(255, 255, 255, 0.08);
+            color: white;
+        }
+
+        th,
+        td {
+            padding: 14px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        th {
+            width: 30%;
+            text-align: left;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        td {
+            text-align: left;
+        }
+
+        img {
+            width: 140px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+        }
+
+        #result {
+            margin-top: 10px;
+        }
+
+        .error {
+            color: #ffb3b3;
+            font-weight: bold;
+            margin-top: 15px;
+        }
+
+        @media (max-width: 600px) {
+            .search-box {
+                flex-direction: column;
+            }
+
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h2>🌍 Cari Informasi Negara</h2>
+
+        <div class="search-box">
+            <input id="countryInput"
+                placeholder="Contoh: Indonesia, Japan, Germany">
+            <button onclick="cariNegara()">Cari</button>
+        </div>
+
+        <div id="result"></div>
+    </div>
+
+    <script>
+        function cariNegara() {
+            const nama = document.getElementById("countryInput").value.trim();
+
+            if (!nama) {
+                alert("Masukkan nama negara.");
+                return;
+            }
+
+            fetch(`https://restcountries.com/v3.1/name/${encodeURIComponent(nama)}`)
+                .then(res => {
+                    if (!res.ok) throw new Error();
+                    return res.json();
+                })
+                .then(data => {
+                    const d = data[0];
+
+                    const bahasa = d.languages
+                        ? Object.values(d.languages).join(", ")
+                        : "Tidak tersedia";
+
+                    document.getElementById("result").innerHTML = `
+                        <table>
+                            <tr>
+                                <th>Nama</th>
+                                <td>${d.name.common}</td>
+                            </tr>
+                            <tr>
+                                <th>Ibukota</th>
+                                <td>${d.capital ? d.capital[0] : "-"}</td>
+                            </tr>
+                            <tr>
+                                <th>Populasi</th>
+                                <td>${d.population.toLocaleString()}</td>
+                            </tr>
+                            <tr>
+                                <th>Wilayah</th>
+                                <td>${d.region}</td>
+                            </tr>
+                            <tr>
+                                <th>Bahasa</th>
+                                <td>${bahasa}</td>
+                            </tr>
+                            <tr>
+                                <th>Mata Uang</th>
+                                <td>${d.currencies
+                                    ? Object.values(d.currencies)[0].name
+                                    : "-"
+                                }</td>
+                            </tr>
+                            <tr>
+                                <th>Bendera</th>
+                                <td>
+                                    <img src="${d.flags.svg}" alt="Bendera">
+                                </td>
+                            </tr>
+                        </table>
+                    `;
+                })
+                .catch(() => {
+                    document.getElementById("result").innerHTML =
+                        `<div class="error">❌ Negara tidak ditemukan.</div>`;
+                });
+        }
+
+        // Enter untuk cari
+        document
+            .getElementById("countryInput")
+            .addEventListener("keypress", function (e) {
+                if (e.key === "Enter") {
+                    cariNegara();
+                }
+            });
+    </script>
+
+</body>
+
+</html>

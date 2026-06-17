@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Informasi Cuaca Buna Tedy</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 20px;
+    }
+
+    .btncuaca {
+      background-color: #4CAF50;
+      color: white;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .container2 {
+      margin-top: 20px;
+    }
+  </style>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <div class="container1">
+    <h1>TUGAS PRAKTIKUM 1</h1>
+    <h2>Informasi Cuaca</h2>
+    <!-- From Uiverse.io by satyamchaudharydev -->
+    <form class="form">
+      <button type="submit">
+        <svg width="17" height="16" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="search">
+          <path d="M7.667 12.667A5.333 5.333 0 107.667 2a5.333 5.333 0 000 10.667zM14.334 14l-2.9-2.9"
+            stroke="currentColor" stroke-width="1.333" stroke-linecap="round" stroke-linejoin="round"></path>
+        </svg>
+      </button>
+      <input class="input" id="kota" placeholder="Masukan Nama Kota" required="" type="text">
+      <button class="reset" type="reset">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+          stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+        </svg>
+      </button>
+    </form>
+    <button onclick="ambilCuaca()" class="btncuaca">Lihat Cuaca</button>
+  </div>
+  <div class="container2">
+    <div id="hasil"></div>
+  </div>
+  <script>
+    const apiKey = '92c0e19bc445ed90de8a4e9d9facf857'; // Ganti dengan API Key masing-masing
+    document.getElementById("form").addEventListener("submit", function (event) {
+      event.preventDefault();
+      ambilCuaca();
+    });
+    function ambilCuaca() {
+      const namaKota = document.getElementById("kota").value;
+      const url = `https://api.openweathermap.org/data/2.5/weather?q=${namaKota}&units=metric&appid=${apiKey}&lang=id`;
+      fetch(url)
+        .then(response => {
+          if (!response.ok) throw new Error("Kota tidak ditemukan!");
+          return response.json();
+        })
+        .then(data => {
+          const suhu = data.main.temp;
+          const suhuMin = data.main.temp_min;
+          const suhuMax = data.main.temp_max;
+          const cuaca = data.weather[0].description;
+          const kelembaban = data.main.humidity;
+          const tekanan = data.main.pressure;
+          const angin = data.wind.speed;
+          const arahAngin = data.wind.deg;
+          const awan = data.clouds.all;
+          const visibility = data.visibility / 1000; // meter to km
+          const nama = data.name;
+          const icon = data.weather[0].icon;
+          const iconUrl = `https://openweathermap.org/img/wn/${icon}@2x.png`;
+
+          document.getElementById("hasil").innerHTML = `
+            <article class="widget">
+    <div class="weatherIcon">
+      <img src="${iconUrl}" alt="${cuaca}">
+    </div>
+
+    <div class="weatherInfo">
+      <div class="temperature">
+        <span>${Math.round(suhu)}&deg;</span>
+      </div>
+
+      <div class="description">    
+        <div class="weatherCondition">
+          ${cuaca.charAt(0).toUpperCase() + cuaca.slice(1)}
+        </div>
+
+        <div class="place">${nama}</div>
+      </div>
+    </div>
+
+    <div class="date">
+      ${new Date().toLocaleDateString('id-ID')}
+    </div>
+  </article>
+          `;
+        })
+        .catch(error => {
+          document.getElementById("hasil").innerHTML = `<p style="color:red">${error.message}</p>`;
+        });
+    }
+  </script>
+
+</body>
+
+</html>
